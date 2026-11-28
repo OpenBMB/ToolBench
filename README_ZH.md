@@ -523,6 +523,13 @@ This server will be available on `http://localhost:5000/`. To start a request, c
 
 
 ### Evaluation with ToolEval
+
+以下预处理和评估命令都在 `toolbench/tooleval` 目录下运行。先从 ToolBench 仓库根目录进入该目录：
+
+```bash
+cd toolbench/tooleval
+```
+
 *若要复现结果，直接通过[Google Drive](https://drive.google.com/drive/folders/1TysbSWYpP8EioFu9xPJtpbJZMLLmwAmL?usp=drive_link)下载我们的`reproduction_data.zip`，解压后置`reproduction_data`于`ToolBench/data/`下即可，可以跳过数据准备流程。*
 - 数据准备。若要使用 ToolEval 评估您自己的模型和方法，首先需要为六个测试子集准备所有的模型预测。创建一个以您的模型和方法命名的目录，例如 `chatgpt_cot`，然后将每个测试集的预测放在该目录下。目录的文件结构应如下：
 ```
