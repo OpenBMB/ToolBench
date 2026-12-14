@@ -315,13 +315,14 @@ You have access of the following tools:\n'''
                 if '"final_answer": "' in action_input:
                     final_answer = action_input[action_input.find('"final_answer": "')+len('"final_answer": "'):]
                     json_data["final_answer"] = final_answer
-            if "return_type" not in json_data.keys():
+            if not isinstance(json_data, dict) or "return_type" not in json_data:
                 return "{error:\"must have \"return_type\"\"}", 2
             if json_data["return_type"] == "give_up_and_restart":
                 return "{\"response\":\"chose to give up and restart\"}",4
             elif json_data["return_type"] == "give_answer":
-                if "final_answer" not in json_data.keys():
-                    return "{error:\"must have \"final_answer\"\"}", 2
+                answer = json_data.get("final_answer")
+                if not isinstance(answer, str) or not answer.strip():
+                    return '{"error": "final_answer must be a non-empty string"}', 2
                 
                 self.success = 1 # succesfully return final_answer
                 return "{\"response\":\"successfully giving the final answer.\"}", 3
