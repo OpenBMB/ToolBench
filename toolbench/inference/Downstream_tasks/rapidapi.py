@@ -79,7 +79,9 @@ class rapidapi_wrapper(base_env):
             data_dict = self.fetch_api_json(query_json)
             tool_descriptions = self.build_tool_description(data_dict)
         else:
-            data_dict = self.fetch_api_json(query_json)
+            matched_indices = []
+            data_dict = self.fetch_api_json(query_json, matched_indices)
+            tool_descriptions = [tool_descriptions[i] for i in matched_indices]
 
         for k,api_json in enumerate(data_dict["api_list"]):
             standard_tool_name = tool_descriptions[k][0]
@@ -154,9 +156,9 @@ You have access of the following tools:\n'''
                         })
         return query_json
     
-    def fetch_api_json(self, query_json):
+    def fetch_api_json(self, query_json, matched_indices=None):
         data_dict = {"api_list":[]}
-        for item in query_json["api_list"]:
+        for index, item in enumerate(query_json["api_list"]):
             cate_name = item["category_name"]
             tool_name = standardize(item["tool_name"])
             api_name = change_name(standardize(item["api_name"]))
@@ -176,6 +178,8 @@ You have access of the following tools:\n'''
                 api_json["optional_parameters"] = api_dict["optional_parameters"]
                 api_json["tool_name"] = tool_json["tool_name"]
                 data_dict["api_list"].append(api_json)
+                if matched_indices is not None:
+                    matched_indices.append(index)
                 append_flag = True
                 break
             if not append_flag:
