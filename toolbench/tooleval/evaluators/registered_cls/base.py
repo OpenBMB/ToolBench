@@ -45,7 +45,7 @@ class BaseEvaluator:
                             multisample=False,
                             sample_n=4,
                             task_status=None,
-                            answer_statuss=[None, None]) -> Union[List[int], int]:
+                            answer_statuss=None) -> Union[List[int], int]:
         """Annotate and return the index of the preferred answer.
         
         For given query, available tools, and two answers, return the index of the preferred answer by calling function `fn_completions` of the evaluator.
@@ -73,6 +73,8 @@ class BaseEvaluator:
         
         """
         answers_processed = [process_answer(ans) for ans in answers]
+        if answer_statuss is None:
+            answer_statuss = [None] * len(answers_processed)
         available_tools = process_tools(available_tools)
         
         def shuffle_run() -> int:
@@ -88,10 +90,10 @@ class BaseEvaluator:
                 },
                 answers_projected,
                 task_status,
-                answer_statuss
+                [answer_statuss[idx] for idx in indexs]
             )
             if preferred_index in indexs:
-                return indexs.index(preferred_index)
+                return indexs[preferred_index]
             raise ValueError(f'Preferred index {preferred_index} is invalid!')
         
         if not multisample:
