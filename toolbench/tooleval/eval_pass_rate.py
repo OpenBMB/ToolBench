@@ -168,12 +168,9 @@ if __name__ == "__main__":
         
         filename = f"{args.save_path}/{test_set}_{reference_model}.csv"
         write_results(filename, reference_model, label_cnt)
-        pass_rate = 0
-        for query_id in label_cnt:
-            if label_cnt[query_id]["failed"] <= label_cnt[query_id]["passed"]:
-                pass_rate += 1
-        pass_rate /= len(label_cnt)
-        print(f"Test set: {test_set}. Model: {reference_model}. Pass rate: {str(pass_rate)}")
-        
-
-        
+        # Missing predictions count against the full test set, not just answered queries.
+        evaluated_ids = set(test_ids).intersection(label_cnt, reference_examples)
+        passed = sum(label_cnt[q]["failed"] <= label_cnt[q]["passed"] for q in evaluated_ids)
+        pass_rate = passed / len(test_ids) if test_ids else "N/A"
+        print(f"Test set: {test_set}. Model: {reference_model}. "
+              f"Evaluated: {len(evaluated_ids)}/{len(test_ids)}. Pass rate: {pass_rate}")
